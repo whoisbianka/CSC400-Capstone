@@ -4,6 +4,7 @@ from functools import lru_cache
 
 from google.cloud import secretmanager
 
+from time import perf_counter
 
 @lru_cache(maxsize=16)
 def read_secret(secret_version):
@@ -11,11 +12,18 @@ def read_secret(secret_version):
     if not isinstance(secret_version, str) or not secret_version.strip():
         raise RuntimeError("A Secret Manager version path is required.")
 
+    started=perf_counter()
     with secretmanager.SecretManagerServiceClient() as client:
         response = client.access_secret_version(
             request={"name": secret_version},
             timeout=15,
         )
+
+    print(
+        f"Startup timing: stage=secret_fetch "
+        f"seconds={perf_counter() - started:.3f}",
+        flush=True,
+    )
 
     value = response.payload.data.decode("utf-8")
     if not value.strip():

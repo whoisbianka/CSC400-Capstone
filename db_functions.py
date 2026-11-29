@@ -1,9 +1,5 @@
 from degree_path.evidence import evidence_list, merge_evidence
-import pandas as pd
 from sqlalchemy import create_engine, text, bindparam
-import sqlalchemy
-import numpy as np
-import os
 import re
 from dotenv import load_dotenv
 from google.cloud.sql.connector import Connector
@@ -1319,7 +1315,7 @@ def get_major_info(cipcode):
         return dict(row) if row is not None else {}
 
 
-def warm_database_connections(engine, size=5):
+def warm_database_connections(engine, size=1):
     with ExitStack() as stack:
         for _ in range(size):
             connection=stack.enter_context(engine.connect())

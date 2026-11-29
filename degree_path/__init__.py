@@ -9,7 +9,7 @@ from secret_loader import load_application_secrets
 from werkzeug.exceptions import HTTPException
 from datetime import timedelta
 
-
+from time import perf_counter
 
 
 def create_app(test_config=None):    
@@ -102,14 +102,28 @@ def create_app(test_config=None):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         return response
 
+    stage_started=perf_counter()
     from .routes import web
     from . import saved_comparison
     app.register_blueprint(web)
 
+    print(
+        f"Startup timing: stage=routes_and_dependencies "
+        f"seconds={perf_counter() - stage_started:.3f}",
+        flush=True,
+    )
+
     #initialize database connection on initial connection to website
     if not app.config.get("TESTING"):
         import db_functions
-        db_functions.warm_database_connections(db_functions.engine,size=5)
+        stage_started=perf_counter()
+        db_functions.warm_database_connections(db_functions.engine,size=1)
+        print(
+            f"Startup timing: stage=database_warmup "
+            f"seconds={perf_counter() - stage_started:.3f}",
+            flush=True,
+        )
+
 
     @app.cli.command("cleanup-guests")
     def cleanup_guests():
