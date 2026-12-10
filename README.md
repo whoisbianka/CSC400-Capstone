@@ -124,3 +124,11 @@ CLERK_AUTHORIZED_PARTIES: http://127.0.0.1:8000,http://localhost:8000
 5. Run deploy script using command “bash deploy.sh” Use gcloud update to add the service URL output after successful deployment as Clerk authorized parties. Navigate to service URL to confirm deployment. 
 
 # Screenshots
+<img width="1907" height="898" alt="Screenshot 2026-12-10 153317" src="https://github.com/user-attachments/assets/e50f143b-6a0e-47de-a603-c1f809cc4bf3" />
+Program Details page
+
+<img width="1884" height="893" alt="Screenshot 2026-12-10 155056" src="https://github.com/user-attachments/assets/9fd1f668-4b59-41da-931f-70897ef56d0e" />
+Explore Programs
+
+<img width="1893" height="900" alt="Screenshot 2026-12-10 155252" src="https://github.com/user-attachments/assets/b4e6c963-ccca-47a6-bb13-2830082010c3" />
+Saved Tab
