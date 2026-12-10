@@ -1,11 +1,52 @@
-# CSC400 Capstone — Degree Path
+# CSC400 Capstone — Pathfinder
 
-Flask website for exploring majors and college programs. Gemini extracts user
-interests; database keyword matches rank majors. Chat can create links to
-filtered program searches. Guests can chat, and their retained conversation and
-interests merge into their account on sign-in. Favorites, saved filters,
-comparisons and account chat data are stored in PostgreSQL.
+Pathfinder is our Flask application for exploring majors and college programs that match their interests.
+In our guided chatbot, Gemini identifies interests from the conversation, and Pathfinder matches those interests against our catalog to recommend majors. The chat can also link students directly to a filtered program search. Students can browse majors and programs, save favorites and search filters, and compare programs side by side. Guests can try the chat, and their retained conversation and interests carry over when they sign in.
 
+# Team Members
+Bianka Edouard - Worked on Pathfinder’s branding, homepage, Explore pages, comparison table, etc. Improved accessibility and developed interfaces for saved items and program comparison. 
+
+Bryan Begley - Worked with College Score Card dataset, cleaned unavailable data, and distilled dataset to necessary information while preserving as many programs as possible. Created SQL schema and script for populating database based on cleaned dataset.  Configured functions for dynamic SQL querying, integrated them into Flask routes.  Updated database schema and querying functions to support the following features as they were added/changed: saved searches, AI chat, and guest chatlogs. Finalized searching within chat. Changed from listing all search results in chat, to creating link to explorer page. Helped with implementation of Comparison, Favorites, and AI Chat.  Google Cloud project management: deploying cloud SQL instance, creating deployment script, and handling Secret Manager
+
+Jay Turner - Worked on integrating the Gemini chatbot, Personalized major recommendations based on user interests, Integration of college search functionality within the chatbot, Full stack development of chatbot features. 
+
+# Technologies Used
+Python and Flask 3.1.3 - Application logic, web routes, and APIs
+HTML, CSS, JavaScript, and Jinja - Page templates and browser interactions
+PostgreSQL 18 - Local database for the catalog and saved user data
+SQLAlchemy 2.x and pg8000 - Database queries and connections
+Google Gemini API -Guided chat
+Clerk -Account creation and sign-in
+Docker Compose - Runs PostgreSQL locally
+Google Cloud SQL and Secret Manager - Cloud database and application credentials
+Gunicorn 23.x - Production web server
+
+#  Installation Instructions
+Install Git, Python 3, Docker with Docker Compose, and the Google Cloud CLI. You’ll also need access to the Google Cloud Secret Manager entries used by the app.
+Clone the release branch and install its Python dependencies. These commands are for macOS and Linux.
+```bash
+git clone --branch Pathfinder-1.0 https://github.com/whoisbianka/CSC400-Capstone.git
+cd CSC400-Capstone
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+Create a private `.env` file beside `app.py`. Copy the local database settings from [LOCAL_DATABASE.md](LOCAL_DATABASE.md), including `DATABASE_MODE=local`, and add these settings.
+```dotenv
+CLERK_AUTHORIZED_PARTIES=http://127.0.0.1:8000
+GEMINI_MODEL=<model ID available to your Gemini project>
+GEMINI_API_KEY_SECRET_VERSION=<Secret Manager version resource name>
+CLERK_SECRET_KEY_SECRET_VERSION=<Secret Manager version resource name>
+CLERK_PUBLISHABLE_KEY_SECRET_VERSION=<Secret Manager version resource name>
+SECRET_KEY_SECRET_VERSION=<Secret Manager version resource name>
+```
+Sign in to Google Cloud, start the database, and import the catalog from the CSV files included in the repository.
+```bash
+gcloud auth application-default login
+docker compose up -d --wait
+DATABASE_MODE=local python -m database.db_init
+```
+Run `database.db_init` during first-time setup only. It recreates the application tables and replaces existing data.
 ## Run locally
 
 ```sh
@@ -21,20 +62,33 @@ Keep connection settings and Secret Manager version references in the private
 .env beside app.py. Never commit credentials. Local PostgreSQL is provided by
 Docker; Clerk, Gemini and configured Secret Manager references remain external
 services. See [LOCAL_DATABASE.md](LOCAL_DATABASE.md).
-
-## Database setup
-
-The original scripts are in `database/`. Run them as modules from the project
-root so imports resolve correctly:
-
-```sh
-python -m database.db_setup
-python -m database.db_init
+# Running the application
+From the project directory, run:
+```bash
+source .venv/bin/activate
+docker compose up -d --wait
+DATABASE_MODE=local python app.py
 ```
+Open http://127.0.0.1:8000. Choose the guided chat to get major recommendations or open Explore to browse and filter programs. Sign in to save favorites and filters and compare programs.
+Press `Ctrl+C` to stop Flask. Run `docker compose down` to stop the local database container.
+# Deployment
+Database is deployed to Google Cloud SQL, with a dedicated database user given specific permissions for app runtime. Website deployed using Google Cloud Build and Google Cloud Run, default build service account used. Created service account for Google Cloud Run with SQL Client and Secret Manager Accessor permissions. SQL user password and API keys stored in Google Secret Manager.  
 
-`db_setup` generates seed CSVs from `database/data/` into `database/seed_data/`.
-The restored script initializes an admin connection. `db_init` uses the configured
-DATABASE_MODE: in cloud mode it resets the schema before importing; in local
-mode it appends to the schema created by Docker. Do not rerun a local import on
-populated tables. See [LOCAL_DATABASE.md](LOCAL_DATABASE.md) for a fresh local setup.
-These scripts do not implement --check or --reset options.
+Step-by-step guide to deploy the application: 
+ 
+
+1. Create new Google Cloud project and enable SQL API. Create new Google Cloud SQL instance. Create new database within this instance. Add IAM users and new database user with password. Add database user password to Secret Manager. Get Clerk and Gemini API keys, add them to Secret Manager. Enable Google Cloud Run API. Add new service account with Secret Manager Accessor and Cloud SQL Client permissions.  
+
+ 
+
+2. Install Google Cloud CLI. Login using command “gcloud auth application-default login”. Clone Git repository. Create Python virtual environment and install requirements from the requirements.txt file. Using gcloud CLI set default project and enable necessary APIs.  
+
+ 
+
+3. In project root add file named “.env” and “cloudrun.env.yaml”. Follow template in README.md file for .env and cloudrun.env.yaml. Substitute your Google Cloud project information. Configure deploy.sh using your specific project information. 
+
+ 
+
+4. Run deploy script using command “bash deploy.sh” Use gcloud update to add the service URL output after successful deployment as Clerk authorized parties. Navigate to service URL to confirm deployment. 
+
+# Screenshots
