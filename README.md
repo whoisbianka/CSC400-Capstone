@@ -31,14 +31,29 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
-Create a private `.env` file beside `app.py`. Copy the local database settings from [LOCAL_DATABASE.md](LOCAL_DATABASE.md), including `DATABASE_MODE=local`, and add these settings.
-```dotenv
-CLERK_AUTHORIZED_PARTIES=http://127.0.0.1:8000
-GEMINI_MODEL=<model ID available to your Gemini project>
-GEMINI_API_KEY_SECRET_VERSION=<Secret Manager version resource name>
-CLERK_SECRET_KEY_SECRET_VERSION=<Secret Manager version resource name>
-CLERK_PUBLISHABLE_KEY_SECRET_VERSION=<Secret Manager version resource name>
-SECRET_KEY_SECRET_VERSION=<Secret Manager version resource name>
+Create a private `.env` file beside `app.py`. Here is what should be in your .env file.
+
+```
+INSTANCE_CONNECTION_NAME=<your-project-instance-name>
+DATABASE_MODE=cloud
+LOCAL_DB_HOST=127.0.0.1
+LOCAL_DB_PORT=5433
+LOCAL_DB_NAME=capstone_local
+LOCAL_DB_USER=python_connection
+LOCAL_DB_PASSWORD=local_postgres_password
+LOCAL_DB_ADMIN_USER=postgres
+LOCAL_DB_ADMIN_PASSWORD=postgres_pw
+DB_NAME=<your-cloud-database-name>
+DB_IAM=<your-gmail>
+DB_USER=<your-cloud-database-user-name>
+DB_PASSWORD_SECRET_VERSION=<your-secret-version-path>
+GEMINI_MODEL="models/gemini-3.5-flash-lite"
+GEMINI_API_KEY_SECRET_VERSION=<your-secret-version-path>
+CLERK_SECRET_KEY_SECRET_VERSION=<your-secret-version-path>
+CLERK_PUBLISHABLE_KEY_SECRET_VERSION=<your-secret-version-path>
+CLERK_AUTHORIZED_PARTIES=http://127.0.0.1:8000,http://localhost:8000
+SECRET_KEY_SECRET_VERSION=<your-secret-version-path>
+SESSION_COOKIE_SECURE=false
 ```
 Sign in to Google Cloud, start the database, and import the catalog from the CSV files included in the repository.
 ```bash
@@ -62,6 +77,7 @@ Keep connection settings and Secret Manager version references in the private
 .env beside app.py. Never commit credentials. Local PostgreSQL is provided by
 Docker; Clerk, Gemini and configured Secret Manager references remain external
 services. See [LOCAL_DATABASE.md](LOCAL_DATABASE.md).
+
 # Running the application
 From the project directory, run:
 ```bash
@@ -85,10 +101,26 @@ Step-by-step guide to deploy the application:
 
  
 
-3. In project root add file named “.env” and “cloudrun.env.yaml”. Follow template in README.md file for .env and cloudrun.env.yaml. Substitute your Google Cloud project information. Configure deploy.sh using your specific project information. 
+3. In project root add file named “.env” and “cloudrun.env.yaml”. Follow template in README.md file for .env and cloudrun.env.yaml. Substitute your Google Cloud project information. Configure deploy.sh using your specific project information.
+
+cloudrun.env.yaml Template:
+DATABASE_MODE: "cloud"
+INSTANCE_CONNECTION_NAME: <your-project-instance-name>
+DB_NAME: <your-cloud-database-name>
+DB_USER: <your-cloud-database-user-name>
+PRIVATE_IP: "false"
+DB_PASSWORD_SECRET_VERSION: <your-secret-version-path>
+GEMINI_API_KEY_SECRET_VERSION: <your-secret-version-path>
+CLERK_SECRET_KEY_SECRET_VERSION: <your-secret-version-path>
+CLERK_PUBLISHABLE_KEY_SECRET_VERSION: <your-secret-version-path>
+SECRET_KEY_SECRET_VERSION: <your-secret-version-path>
+GEMINI_MODEL: "models/gemini-3.5-flash-lite"
+SESSION_COOKIE_SECURE: "true"
+CLERK_AUTHORIZED_PARTIES: http://127.0.0.1:8000,http://localhost:8000
+(REPLACE CLERK_AUTHORIZED_PARTIES with gcloud service URL after initial deployment)
 
  
 
-4. Run deploy script using command “bash deploy.sh” Use gcloud update to add the service URL output after successful deployment as Clerk authorized parties. Navigate to service URL to confirm deployment. 
+5. Run deploy script using command “bash deploy.sh” Use gcloud update to add the service URL output after successful deployment as Clerk authorized parties. Navigate to service URL to confirm deployment. 
 
 # Screenshots
